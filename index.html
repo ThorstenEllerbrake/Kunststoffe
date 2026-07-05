@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prüfungsfragen-Auswahltool – Kunststoffe und Plastik</title>
+<style>
+  :root {
+    --ink: #1a1a1a; --muted: #6b7280; --bg: #f4f6f8; --card: #ffffff; --line: #e2e6ea; --navy: #0D1B2A;
+    --afb1-b: #1A3A5C; --afb1-f: #E3F0FC;
+    --afb2-b: #2E7D32; --afb2-f: #F1F8F1;
+    --afb3-b: #E65100; --afb3-f: #FFF8F0;
+    --ki-b: #7B1FA2; --ki-f: #F3E5F5;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Arial, Helvetica, sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 1.5rem 1rem 4rem; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header.page h1 { font-size: 1.5rem; color: var(--navy); margin: 0 0 0.15rem; }
+  header.page p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+  .addbar { display: flex; gap: 0.5rem; margin: 1.2rem 0; }
+  .addbar input { flex: 1; padding: 0.55rem 0.8rem; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; background: var(--card); }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 0.55rem 0.9rem; font-size: 0.85rem; font-weight: 600; }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-ghost { background: #eef1f4; color: var(--navy); }
+  .btn-small { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+  .card-head { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.1rem; flex-wrap: wrap; }
+  .card-name { font-size: 1.05rem; font-weight: 700; color: var(--navy); flex: 1; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; padding: 0 1.1rem 1rem; }
+  .panel { border-top: 1px solid var(--line); padding: 1rem 1.1rem 1.1rem; background: #fafbfc; }
+  .panel h4 { margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--navy); }
+  .block-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.4rem; margin-bottom: 0.9rem; }
+  .block-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 0.4rem 0.6rem; }
+  .block-check.pflicht { border-color: #1A3A5C; background: #E3F0FC; }
+  .num-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem 0; font-size: 0.87rem; flex-wrap: wrap; }
+  .num-row input { width: 50px; padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 7px; text-align: center; font-family: inherit; }
+  .num-row.ki-row { padding: 0.5rem 0.7rem; background: var(--ki-f); border: 1px solid var(--ki-b); border-radius: 8px; }
+  .num-row.ki-row strong { color: var(--ki-b); }
+  .qbox { border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.6rem; border-left: 5px solid; }
+  .qbox.afb1 { background: var(--afb1-f); border-color: var(--afb1-b); }
+  .qbox.afb2 { background: var(--afb2-f); border-color: var(--afb2-b); }
+  .qbox.afb3 { background: var(--afb3-f); border-color: var(--afb3-b); }
+  .qbox.ki { background: var(--ki-f); border-color: var(--ki-b); }
+  .qbox .qlabel { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.25rem; }
+  .qbox.afb1 .qlabel { color: var(--afb1-b); }
+  .qbox.afb2 .qlabel { color: var(--afb2-b); }
+  .qbox.afb3 .qlabel { color: var(--afb3-b); }
+  .qbox.ki .qlabel { color: var(--ki-b); }
+  .qbox .qtext { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  .rating { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .rating button { padding: 0.3rem 0.6rem; font-size: 0.78rem; background: #fff; border: 1px solid var(--line); color: var(--muted); }
+  .rating button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .block-heading { font-weight: 700; color: var(--navy); margin: 1rem 0 0.5rem; font-size: 0.95rem; }
+  .sub-heading { font-weight: 700; font-size: 0.8rem; margin: 0.8rem 0 0.4rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .sub-heading.fach { color: var(--navy); }
+  .sub-heading.ki { color: var(--ki-b); }
+  table.history { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  table.history th, table.history td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.history th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+  .hist-empty { color: var(--muted); font-size: 0.85rem; }
+  .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 0.6rem 1.1rem; border-radius: 8px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 50; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 3rem 1rem; background: var(--card); border-radius: 12px; border: 1px dashed var(--line); }
+  .footer-note { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 2rem; }
+  details summary { cursor: pointer; font-size: 0.85rem; color: var(--navy); margin: 0.4rem 0; }
+  .auswertung { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; margin: 0.8rem 0; }
+  .auswertung h5 { margin: 0 0 0.6rem; font-size: 0.88rem; color: var(--navy); }
+  .chart-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; font-size: 0.8rem; }
+  .chart-row .rlabel { width: 28px; font-weight: 700; color: var(--muted); text-align: right; }
+  .chart-row .bar-track { flex: 1; background: #eef1f4; border-radius: 5px; height: 16px; overflow: hidden; }
+  .chart-row .bar-fill { height: 100%; border-radius: 5px; }
+  .chart-row .rcount { width: 22px; color: var(--muted); font-size: 0.78rem; }
+  .grade-suggestion { margin-top: 0.7rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: #eef1f4; font-size: 0.86rem; }
+  .grade-suggestion strong { color: var(--navy); }
+  .afb-breakdown { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.8rem; }
+  .afb-breakdown span.tag { padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 700; font-size: 0.72rem; margin-right: 0.3rem; }
+  .disclaimer { font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Prüfungsfragen-Auswahltool</h1>
+    <p>WPK Naturwissenschaften · Reihe 3: Kunststoffe und Plastik · mündliches Prüfungsgespräch (20 Min.)</p>
+  </header>
+
+  <div class="addbar">
+    <input type="text" id="newGroupName" placeholder="Neue Gruppe anlegen, z. B. 'Gruppe Rot'" maxlength="60">
+    <button class="btn-primary" id="addGroupBtn">+ Gruppe</button>
+  </div>
+  <div class="addbar" style="margin-top:-0.6rem;">
+    <button class="btn-ghost btn-small" id="exportBtn">Daten exportieren (Backup)</button>
+    <button class="btn-ghost btn-small" id="importBtn">Daten importieren</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+  </div>
+
+  <div id="groupList"></div>
+  <div class="footer-note">Alle Daten werden lokal in diesem Browser auf diesem Gerät gespeichert und bleiben dauerhaft erhalten. Erstelle regelmäßig ein Backup über „Daten exportieren“. Dieses Tool ist ein Lehrkraft-Werkzeug – nicht für its-learning gedacht.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BLOCKS_META = {
+  A: { title: "Was sind Kunststoffe? – Aufbau und Eigenschaften", pflicht: true },
+  B: { title: "Das Plastikproblem – Abfall, Meere, Umweltfolgen", pflicht: true },
+  C: { title: "Recycling – was wirklich passiert", pflicht: true },
+  D: { title: "Herstellung von Kunststoffen", pflicht: false },
+  E: { title: "Mikroplastik – unsichtbare Gefahr", pflicht: false },
+  F: { title: "Biokunststoffe – Lösung oder Mythos?", pflicht: false },
+  G: { title: "Greenwashing erkennen (KI-Schwerpunkt)", pflicht: false },
+  H: { title: "Verpackungen und Alternativen", pflicht: false },
+  I: { title: "Kunststoffe in der Medizin", pflicht: false },
+  J: { title: "Plastik und globale Gerechtigkeit", pflicht: false },
+  K: { title: "PFAS – die „ewigen Chemikalien“", pflicht: false },
+  L: { title: "Kunststoffe in Textilien & Mikrofasern (Fast Fashion)", pflicht: false },
+};
+
+const QUESTIONS = {
+  A: {
+    afb1: [
+      "Nenne die drei grundlegenden Kunststofftypen (Thermoplast, Duroplast, Elastomer).",
+      "Erkläre die Begriffe Monomer und Polymer in je einem Satz.",
+      "Nenne den häufigsten Kunststoff der Welt und einen typischen Verwendungszweck.",
+      "Beschreibe, was bei der Polymerisation grundsätzlich passiert.",
+      "Nenne je ein Alltagsbeispiel für einen Thermoplast und einen Duroplast.",
+      "Beschreibe, woraus die meisten Kunststoffe als Rohstoff hergestellt werden.",
+    ],
+    afb2: [
+      "Erkläre, warum sich nur Thermoplaste gut zum Recycling durch Einschmelzen eignen.",
+      "Erkläre, warum ein Gefrierbeutel und ein Kanalrohr beide aus Polyethylen bestehen können.",
+      "Werte ein Diagramm zur weltweiten Kunststoffproduktion nach dem 7-Schritte-Schema aus.",
+      "Vergleiche Thermoplaste und Duroplaste hinsichtlich Struktur und Recyclingfähigkeit.",
+      "Erkläre den Zusammenhang zwischen Kettenlänge/Vernetzung und den Materialeigenschaften.",
+    ],
+    afb3: [
+      "Beurteile die Werbeaussage „aus 100 % Kunststoff – für die Ewigkeit“ aus naturwissenschaftlicher Sicht.",
+      "Bewerte, warum sich Eigenschaften eines Kunststoffs auf seine Struktur zurückführen lassen und nicht Meinungssache sind.",
+    ],
+    ki1: [
+      "Nenne den Unterschied zwischen einem klaren und einem unklaren Prompt (KI-Level 1).",
+      "Beschreibe, warum man KI-Ergebnisse mit einer seriösen Quelle abgleichen sollte.",
+      "Nenne einen typischen Fehler, den eine KI bei der Erklärung von Kunststofftypen machen kann.",
+    ],
+    ki2: [
+      "Erkläre, wie du einen KI-Prompt zur Erklärung von Polymeren gezielt verbesserst (KI-Level 2).",
+      "Erkläre, woran du erkennst, dass eine KI-Antwort zu Kunststoffen ungenau oder unvollständig ist.",
+    ],
+    ki3: [
+      "Beurteile, wie zuverlässig eine KI-Antwort zum Aufbau von Kunststoffen ist und wie du das prüfst.",
+    ],
+  },
+  B: {
+    afb1: [
+      "Nenne die vier Wege, die Kunststoffabfall weltweit nehmen kann.",
+      "Nenne den ungefähren Anteil des Plastiks, der weltweit recycelt wird.",
+      "Beschreibe, warum Plastik in der Umwelt nicht einfach verschwindet.",
+      "Nenne einen Weg, wie Plastik aus einem Haushalt ins Meer gelangen kann.",
+      "Beschreibe, was ein „Müllstrudel“ ist.",
+      "Nenne zwei Orte im menschlichen Körper, in denen Mikroplastik nachgewiesen wurde.",
+    ],
+    afb2: [
+      "Werte ein Diagramm zum weltweiten Verbleib von Kunststoffabfall nach dem 7-Schritte-Schema aus.",
+      "Erkläre, warum die weltweite Recyclingquote trotz vieler Kampagnen kaum gestiegen ist.",
+      "Erkläre den Weg einer Plastikflasche vom Haushalt bis ins Meer anhand mehrerer Stationen.",
+      "Vergleiche die Anteile von Deponierung, Verbrennung und Recycling weltweit.",
+    ],
+    afb3: [
+      "Beurteile, ob Plastikverschmutzung eher ein Problem der Einzelpersonen oder von Industrie und Politik ist.",
+      "Bewerte die Aussage, Recycling allein könne das Plastikproblem lösen.",
+    ],
+    ki1: [
+      "Nenne, worauf man achtet, wenn man eine KI nach Umweltdaten fragt (Quellenangabe).",
+      "Beschreibe, warum KI-Angaben zu Recyclingquoten überprüft werden sollten.",
+    ],
+    ki2: [
+      "Erkläre, wie du prüfst, ob eine KI-Antwort zum Plastikmüll eine versteckte Wertung enthält (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre am Beispiel Ozeanmüll, wie sich eine KI-Antwort verändert, wenn man nach der Sicht einer betroffenen Fischerin fragt (KI-Level 3).",
+      "Beurteile, wessen Perspektive in einer allgemeinen KI-Antwort zum Plastikmüll zuerst fehlt.",
+    ],
+  },
+  C: {
+    afb1: [
+      "Erkläre den Unterschied zwischen werkstofflicher und energetischer Verwertung.",
+      "Nenne, was mit dem Inhalt der Gelben Tonne als Erstes geschieht (Sortierung).",
+      "Beschreibe, was der Grüne Punkt auf einer Verpackung bedeutet.",
+      "Nenne den ungefähren Anteil, der in Deutschland wirklich (werkstofflich) recycelt wird.",
+      "Beschreibe, warum Verbundverpackungen schwer zu recyceln sind.",
+    ],
+    afb2: [
+      "Werte ein Diagramm zum Verbleib deutscher Kunststoffabfälle nach dem 7-Schritte-Schema aus.",
+      "Erkläre den Unterschied zwischen Recycling und Downcycling an einem Beispiel.",
+      "Erkläre, warum „99 % verwertet“ und „ein Drittel recycelt“ beide stimmen können.",
+      "Erkläre, warum sortenreine Kunststoffe besser recycelbar sind als Verbundmaterialien.",
+    ],
+    afb3: [
+      "Beurteile die Schlagzeile „Deutschland verwertet 99 % seines Kunststoffabfalls“ auf ihre Ehrlichkeit.",
+      "Bewerte, ob Recycling allein das Plastikproblem lösen kann (Rangfolge Vermeiden–Wiederverwenden–Recyceln).",
+    ],
+    ki1: [
+      "Nenne, warum es wichtig ist, KI-Angaben zu Recyclingquoten mit einer Quelle zu belegen.",
+    ],
+    ki2: [
+      "Erkläre, wie du eine neutrale KI-Antwort zum Recycling auf versteckte Wertungen prüfst (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre, wie sich eine KI-Antwort zum Recycling verändert, wenn man sie aus Sicht einer Verpackungsfirma formulieren lässt (KI-Level 3+).",
+      "Beurteile, ob eine KI den Unterschied zwischen „verwertet“ und „recycelt“ zuverlässig benennt.",
+    ],
+  },
+  D: {
+    afb1: [
+      "Nenne die fünf Schritte der Kunststoffherstellung in der richtigen Reihenfolge.",
+      "Nenne den wichtigsten Ausgangsstoff (Fraktion) für die Kunststoffindustrie.",
+      "Beschreibe, was beim Cracken passiert.",
+      "Nenne das wichtigste Monomer, aus dem Polyethylen entsteht.",
+    ],
+    afb2: [
+      "Erkläre auf Molekülebene, wie bei der Polymerisation aus vielen Monomeren eine lange Kette entsteht.",
+      "Erkläre den Unterschied zwischen Cracken und Polymerisation.",
+      "Erkläre, an welcher Stelle des Herstellungswegs Recycling ansetzen kann.",
+      "Erläutere, warum die Herstellung – nicht erst die Entsorgung – Treibhausgase verursacht.",
+    ],
+    afb3: [
+      "Beurteile, warum Kunststoff aus Erdöl so billig ist und welche Kosten im Preis fehlen (externe Kosten).",
+      "Bewerte die Werbeaussage „chemiefrei“ mit Blick auf den Herstellungsprozess.",
+    ],
+    ki1: [
+      "Nenne, wie du einen KI-Prozesstext zur Kunststoffherstellung Schritt für Schritt überprüfst.",
+    ],
+    ki2: [
+      "Erkläre, wie du Fehler in einer KI-Erklärung zur Herstellung erkennst und korrigierst (KI-Level 2).",
+    ],
+    ki3: [
+      "Beurteile, wie verlässlich KI-Erklärungen zu chemischen Prozessen sind und wie du sie absicherst.",
+    ],
+  },
+  E: {
+    afb1: [
+      "Erkläre den Unterschied zwischen primärem und sekundärem Mikroplastik.",
+      "Nenne die größte Einzelquelle von Mikroplastik in Deutschland.",
+      "Nenne die Größendefinition von Mikroplastik.",
+      "Nenne zwei Orte, an denen Mikroplastik nachgewiesen wurde.",
+    ],
+    afb2: [
+      "Werte ein Diagramm zu den Mikroplastik-Quellen nach dem 7-Schritte-Schema aus.",
+      "Erkläre, wie Reifenabrieb von der Straße ins Meer gelangt.",
+      "Erkläre, warum die größte Mikroplastik-Quelle besonders schwer zu vermeiden ist.",
+      "Vergleiche die öffentliche Wahrnehmung (Kosmetik) mit der tatsächlichen Datenlage.",
+    ],
+    afb3: [
+      "Beurteile, wie wirksam ein Verbot von Mikroplastik in Kosmetik angesichts der tatsächlichen Quellen ist.",
+      "Bewerte, warum die Aussage „Wir wissen es noch nicht genau“ zur Gesundheitswirkung wissenschaftlich seriös ist.",
+    ],
+    ki1: [
+      "Nenne, worauf du achtest, wenn eine KI die Quellen von Mikroplastik aufzählt.",
+    ],
+    ki2: [
+      "Erkläre, wie du prüfst, ob eine KI-Antwort die Mikroplastik-Quellen richtig gewichtet (KI-Level 2).",
+    ],
+    ki3: [
+      "Beurteile, ob eine KI beim Thema Mikroplastik dazu neigt, Kosmetik über- und Reifenabrieb unterzubetonen.",
+    ],
+  },
+  F: {
+    afb1: [
+      "Erkläre den Unterschied zwischen „biobasiert“ und „biologisch abbaubar“.",
+      "Nenne den bekanntesten Biokunststoff und seinen Rohstoff.",
+      "Beschreibe, unter welchen Bedingungen PLA tatsächlich abgebaut wird.",
+      "Nenne einen Nachteil des Anbaus von Rohstoffpflanzen für Biokunststoffe.",
+    ],
+    afb2: [
+      "Erkläre am Beispiel PLA, warum „aus Mais“ nicht „verrottet im Gartenkompost“ bedeutet.",
+      "Erkläre, warum die Ökobilanz von Biokunststoffen nicht pauschal besser ist.",
+      "Analysiere, welche Informationen einem Werbetext für einen „biologisch abbaubaren“ Becher fehlen.",
+    ],
+    afb3: [
+      "Beurteile, ob Biokunststoffe eine echte Lösung oder eine Form von Greenwashing sind.",
+      "Bewerte, warum „biologisch abbaubar“ ohne Angabe der Bedingungen wissenschaftlich wenig aussagt.",
+    ],
+    ki1: [
+      "Nenne, wie du eine KI zur Prüfung eines Werbetextes einsetzen kannst.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, ob eine KI vage Werbebegriffe unkritisch übernimmt (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre, was passiert, wenn man eine KI bittet, aus einem Biokunststoff-Text eine Werbeanzeige zu machen (KI-Level 3+).",
+      "Beurteile, wo eine KI beim Thema Biokunststoffe selbst auf Greenwashing hereinfällt.",
+    ],
+  },
+  G: {
+    afb1: [
+      "Erkläre, was Greenwashing bedeutet.",
+      "Nenne drei typische Greenwashing-Strategien.",
+      "Beschreibe, warum die Formulierung „bis zu 50 % recycelt“ trickreich ist.",
+      "Nenne ein Beispiel für eine „irrelevante Wahrheit“ in der Werbung.",
+    ],
+    afb2: [
+      "Analysiere einen Werbetext und ordne seine Aussagen den Greenwashing-Strategien zu.",
+      "Erkläre den „versteckten Kompromiss“ an einem Beispiel.",
+      "Erkläre, wie präzises Fachwissen (z. B. verwertet ≠ recycelt) hilft, Greenwashing zu entlarven.",
+    ],
+    afb3: [
+      "Beurteile, ob irreführende Umweltwerbung verboten werden sollte oder ob Aufklärung reicht.",
+      "Bewerte, welche fünf Prüffragen eine gute Greenwashing-Checkliste enthalten sollte.",
+    ],
+    ki1: [
+      "Nenne, warum KI-Sprachmodelle dazu neigen, überzeugende Werbetexte zu erzeugen.",
+    ],
+    ki2: [
+      "Erkläre, wie du eine neutrale KI-Antwort auf versteckte Wertungen prüfst (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre den Drei-Durchläufe-Test (neutral – Unternehmensperspektive – Gegenprüfung) und wozu er dient (KI-Level 3+).",
+      "Beurteile, ob eine KI ihr eigenes Greenwashing erkennt, wenn man sie danach fragt.",
+      "Erkläre, welche positiv klingenden Wörter typischerweise auftauchen, wenn eine KI aus Unternehmenssicht schreibt.",
+    ],
+  },
+  H: {
+    afb1: [
+      "Nenne den ungefähren Verpackungsmüll pro Kopf in Deutschland.",
+      "Nenne die Abfallhierarchie in der richtigen Reihenfolge.",
+      "Beschreibe, warum Deutschland beim Verpackungsmüll kein Vorreiter ist.",
+      "Nenne einen Grund, warum beschichtetes Papier schwer zu recyceln ist.",
+    ],
+    afb2: [
+      "Werte ein Diagramm zum Verpackungsmüll im EU-Vergleich nach dem 7-Schritte-Schema aus.",
+      "Erkläre, unter welchen Bedingungen Papier umweltfreundlicher ist als Plastik – und unter welchen nicht.",
+      "Erkläre, warum eine oft genutzte Mehrwegverpackung meist besser ist als jede Einwegverpackung.",
+    ],
+    afb3: [
+      "Beurteile, ob Einwegverpackungen für To-go-Produkte verboten oder verteuert werden sollten.",
+      "Bewerte, warum Recycling allein den Verpackungsmüll nicht reduziert.",
+    ],
+    ki1: [
+      "Nenne, wie du eine KI nach verschiedenen Perspektiven zu Verpackungen fragst.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, welche Fakten in verschiedenen KI-Antworten stabil bleiben.",
+    ],
+    ki3: [
+      "Erkläre, wie sich KI-Antworten zu „Papier vs. Plastik“ je nach Perspektive (Umweltverband/Hersteller) unterscheiden (KI-Level 3).",
+    ],
+  },
+  I: {
+    afb1: [
+      "Nenne drei medizinische Kunststoffprodukte und je einen Grund für ihre Eignung.",
+      "Beschreibe, warum Einwegspritzen aus Kunststoff sicherer sind als wiederverwendete Glasspritzen.",
+      "Nenne einen Nachteil des hohen Kunststoffverbrauchs in der Medizin.",
+      "Beschreibe, warum medizinischer Kunststoffabfall oft nicht recycelt werden kann.",
+    ],
+    afb2: [
+      "Erkläre den Zielkonflikt zwischen Hygiene und Abfallvermeidung in der Medizin.",
+      "Erkläre, warum in der Medizin der Gesundheitsschutz oft über der Abfallvermeidung steht.",
+      "Entwickle einen Vorschlag, wie medizinischer Kunststoffabfall reduziert werden könnte.",
+    ],
+    afb3: [
+      "Beurteile, ob der hohe Kunststoffverbrauch in der Medizin gerechtfertigt ist.",
+      "Bewerte, ob der Plastik-Verzicht aus dem Alltag auf die Medizin übertragbar ist.",
+    ],
+    ki1: [
+      "Nenne, worauf du achtest, wenn eine KI eine Abwägungsfrage beantwortet.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, ob eine KI-Antwort nur eine Seite eines Zielkonflikts darstellt (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre, wie du eine KI gezielt nach der fehlenden Perspektive (z. B. Hygieniker) fragst (KI-Level 3).",
+    ],
+  },
+  J: {
+    afb1: [
+      "Nenne die drei wichtigsten Zielländer deutscher Kunststoffabfall-Exporte.",
+      "Nenne die ungefähre Menge, die Deutschland jährlich an Kunststoffabfall exportiert.",
+      "Beschreibe, warum die Niederlande beim Export ein Sonderfall sind (Umschlagplatz).",
+      "Nenne eine Folge des Müllexports für die Zielländer.",
+    ],
+    afb2: [
+      "Werte ein Diagramm zu den Export-Zielländern nach dem 7-Schritte-Schema aus.",
+      "Erkläre, wie exportierter Müll die deutsche Recyclingquote verbessern kann, ohne recycelt zu werden.",
+      "Erkläre, warum der Müllexport eine Gerechtigkeitsfrage ist.",
+    ],
+    afb3: [
+      "Beurteile, ob Deutschland den Export von Kunststoffabfällen ganz verbieten sollte.",
+      "Bewerte die Aussage, der Export helfe ärmeren Ländern, weil sie mit dem Rohstoff Geld verdienen.",
+    ],
+    ki1: [
+      "Nenne, wie du eine KI nach verschiedenen Interessen beim Müllexport fragst.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, welche Interessen eine neutrale KI-Antwort sichtbar macht und welche fehlen.",
+    ],
+    ki3: [
+      "Erkläre, wie sich eine KI-Antwort verändert, wenn man nach der Sicht einer Anwohnerin einer Mülldeponie fragt (KI-Level 3).",
+    ],
+  },
+  K: {
+    afb1: [
+      "Erkläre, wofür die Abkürzung PFAS steht.",
+      "Nenne drei Alltagsprodukte, in denen PFAS vorkommen.",
+      "Erkläre, warum PFAS „ewige Chemikalien“ genannt werden.",
+      "Nenne den bekanntesten Vertreter der PFAS (PTFE/Teflon).",
+    ],
+    afb2: [
+      "Erkläre, welche Folgen die besondere Stabilität der PFAS-Moleküle für ihren Abbau in der Umwelt hat.",
+      "Erkläre, warum gerade die nützlichen Eigenschaften von PFAS zum Umweltproblem werden.",
+      "Analysiere, was die Aussage „alle geltenden Grenzwerte eingehalten“ tatsächlich aussagt – und was nicht.",
+    ],
+    afb3: [
+      "Beurteile, ob die EU PFAS als ganze Stoffgruppe verbieten sollte, obwohl Daten fehlen (Vorsorgeprinzip).",
+      "Bewerte den Interessenkonflikt zwischen Industrie und Umweltschutz beim PFAS-Verbot.",
+    ],
+    ki1: [
+      "Nenne, worauf du bei einer KI-Antwort zur Gefährlichkeit von Chemikalien achtest.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, ob eine KI Risiken relativiert (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre, welche relativierenden Formulierungen auftauchen, wenn eine KI aus Sicht eines PFAS-Herstellers schreibt (KI-Level 3+).",
+      "Beurteile, welche Strategien der Industriekommunikation du in einer solchen KI-Antwort wiedererkennst.",
+    ],
+  },
+  L: {
+    afb1: [
+      "Nenne vier synthetische Textilfasern.",
+      "Erkläre, warum synthetische Fasern als „Kunststoff in Fadenform“ bezeichnet werden können.",
+      "Beschreibe, wie beim Waschen von Synthetikkleidung Mikroplastik entsteht.",
+      "Nenne die meistverwendete Textilfaser der Welt.",
+    ],
+    afb2: [
+      "Erkläre den Weg der Mikrofasern von der Waschmaschine bis ins Meer.",
+      "Erkläre, warum „recyceltes Polyester“ das Mikrofaser-Problem nicht löst.",
+      "Analysiere, welches konkrete Problem ein Nachhaltigkeits-Slogan der Modeindustrie ausblendet.",
+    ],
+    afb3: [
+      "Beurteile, wer die Hauptverantwortung für das Fast-Fashion-Problem trägt (Konsum/Industrie/Politik).",
+      "Bewerte, warum der beworbene Kreislauf „PET-Flasche → T-Shirt“ kein echter Textilkreislauf ist.",
+    ],
+    ki1: [
+      "Nenne, wie du eine KI zur Prüfung von Werbeslogans einsetzen kannst.",
+    ],
+    ki2: [
+      "Erkläre, wie du erkennst, ob KI-generierte Slogans konkrete Fakten oder nur Gefühle enthalten (KI-Level 2).",
+    ],
+    ki3: [
+      "Erkläre, was passiert, wenn eine KI weitere Nachhaltigkeits-Slogans für eine Modemarke erzeugt (KI-Level 3+).",
+      "Beurteile, wie viele KI-generierte Mode-Slogans typischerweise selbst Greenwashing sind.",
+    ],
+  },
+};
+
+
+const STORAGE_KEY = "kunststoffe_pruefungstool_v1";
+const RATINGS = ["++", "+", "0", "-", "--"];
+const FACH_AFB = ["afb1", "afb2", "afb3"];
+const KI_AFB = ["ki1", "ki2", "ki3"];
+const ALL_AFB = ["afb1", "afb2", "afb3", "ki1", "ki2", "ki3"];
+const AFB_LABEL = { afb1: "AFB I", afb2: "AFB II", afb3: "AFB III", ki1: "KI · AFB I", ki2: "KI · AFB II", ki3: "KI · AFB III" };
+// AFB-Zuordnung für die Auswertung (KI zählt in dieselbe AFB-Stufe wie die Fachfragen)
+const AFB_GROUP = { afb1: "afb1", afb2: "afb2", afb3: "afb3", ki1: "afb1", ki2: "afb2", ki3: "afb3" };
+const IS_KI = { afb1: false, afb2: false, afb3: false, ki1: true, ki2: true, ki3: true };
+
+let state = { groups: [] };
+let openPanels = {};
+let draft = {};
+
+function defaultDraft() {
+  return {
+    blocks: new Set(),
+    counts: { afb1: 4, afb2: 3, afb3: 1 },   // Fachfragen (unverändert)
+    kiCounts: { ki1: 1, ki2: 1, ki3: 2 },     // KI-Fragen: Schwerpunkt Level 3+ (ki3), passend zur Reihenausrichtung
+    drawn: null,
+    ratings: {},
+  };
+}
+
+// ============================== AUSWERTUNG ==============================
+
+const RATING_SCORE = { "++": 1, "+": 2, "0": 3, "-": 4, "--": 5 };
+const RATING_COLORS = { "++": "#2E7D32", "+": "#7CB342", "0": "#9E9E9E", "-": "#E65100", "--": "#C62828" };
+
+function gradeSuggestion(avg) {
+  if (avg <= 1.5) return "sehr gut (1)";
+  if (avg <= 2.5) return "gut (2)";
+  if (avg <= 3.5) return "befriedigend (3)";
+  if (avg <= 4.5) return "ausreichend (4)";
+  return "mangelhaft (5)";
+}
+
+function collectRatedEntries(entries) { return entries.filter((e) => e.rating); }
+
+function renderAuswertung(entries) {
+  const rated = collectRatedEntries(entries);
+  if (!rated.length) {
+    return '<div class="auswertung"><h5>Grafische Auswertung</h5><p style="color:var(--muted);font-size:0.85rem;margin:0;">Noch keine Fragen bewertet.</p></div>';
+  }
+  const counts = { "++": 0, "+": 0, "0": 0, "-": 0, "--": 0 };
+  rated.forEach((e) => counts[e.rating]++);
+  const max = Math.max(...Object.values(counts), 1);
+
+  let bars = "";
+  RATINGS.forEach((r) => {
+    const c = counts[r];
+    const pct = (c / max) * 100;
+    bars += '<div class="chart-row"><span class="rlabel">' + r + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + RATING_COLORS[r] + ';"></div></div>' +
+      '<span class="rcount">' + c + '</span></div>';
+  });
+
+  const avgOverall = rated.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / rated.length;
+
+  // Per-AFB breakdown (Fach + KI zusammengefasst je Stufe)
+  const afbGroups = { afb1: [], afb2: [], afb3: [] };
+  rated.forEach((e) => afbGroups[AFB_GROUP[e.afb]].push(e));
+  const afbLabels = { afb1: "AFB I", afb2: "AFB II", afb3: "AFB III" };
+  const afbColors = { afb1: "#1A3A5C", afb2: "#2E7D32", afb3: "#E65100" };
+  let afbHtml = "";
+  Object.entries(afbGroups).forEach(([afb, list]) => {
+    if (!list.length) return;
+    const avg = list.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / list.length;
+    afbHtml += '<span><span class="tag" style="background:' + afbColors[afb] + ';color:#fff;">' + afbLabels[afb] + '</span>Ø ' + avg.toFixed(1) + ' (' + gradeSuggestion(avg) + ')</span>';
+  });
+
+  // Separater KI-Block (nur KI-Fragen)
+  const kiRated = rated.filter((e) => IS_KI[e.afb]);
+  let kiHtml = "";
+  if (kiRated.length) {
+    const kiAvg = kiRated.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / kiRated.length;
+    kiHtml = '<div style="margin-top:0.5rem;"><span class="tag" style="background:#7B1FA2;color:#fff;">KI-Kompetenz</span> ' +
+      kiRated.length + ' Fragen · Ø ' + kiAvg.toFixed(1) + ' (' + gradeSuggestion(kiAvg) + ')</div>';
+  }
+
+  return '<div class="auswertung"><h5>Grafische Auswertung (' + rated.length + ' von ' + entries.length + ' Fragen bewertet)</h5>' +
+    bars +
+    '<div class="grade-suggestion">Gesamtdurchschnitt: <strong>' + avgOverall.toFixed(2) + '</strong> &rarr; Notenvorschlag: <strong>' + gradeSuggestion(avgOverall) + '</strong></div>' +
+    '<div class="afb-breakdown">' + afbHtml + '</div>' + kiHtml +
+    '<div class="disclaimer">Nur ein rechnerischer Vorschlag auf Basis der Ampel-Bewertungen – ersetzt nicht die fachliche Einschätzung der Lehrkraft und ist von der Notengebung der Reihe (Portfolio/KI-Doku/Mitarbeit, siehe Masterdokument Abschnitt 5) zu unterscheiden.</div></div>';
+}
+
+function currentDraftEntries(groupId) {
+  const d = draft[groupId];
+  if (!d || !d.drawn) return [];
+  const entries = [];
+  Object.entries(d.drawn).forEach(([letter, afbSets]) => {
+    ALL_AFB.forEach((afb) => {
+      (afbSets[afb] || []).forEach((q, i) => {
+        const key = letter + "-" + afb + "-" + i;
+        entries.push({ block: letter, afb, question: q, rating: d.ratings[key] || null });
+      });
+    });
+  });
+  return entries;
+}
+
+function uid() { return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtDate(ts) { return new Date(ts).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+
+function loadState() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = JSON.parse(raw); }
+  catch (e) { state = { groups: [] }; }
+  render();
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { showToast("Speichern fehlgeschlagen"); }
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+function findGroup(id) { return state.groups.find((g) => g.id === id); }
+
+function addGroup() {
+  const input = document.getElementById("newGroupName");
+  const name = input.value.trim();
+  if (!name) return;
+  state.groups.push({ id: uid(), name, history: [] });
+  input.value = "";
+  saveState(); render();
+  showToast("„" + name + "“ angelegt");
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function togglePanel(groupId, panel) {
+  openPanels[groupId] = openPanels[groupId] === panel ? null : panel;
+  if (openPanels[groupId] === "neu" && !draft[groupId]) draft[groupId] = defaultDraft();
+  render();
+}
+
+function toggleBlock(groupId, letter) {
+  const d = draft[groupId];
+  if (d.blocks.has(letter)) d.blocks.delete(letter); else d.blocks.add(letter);
+  render();
+}
+
+function drawQuestions(groupId) {
+  const d = draft[groupId];
+  if (d.blocks.size === 0) { showToast("Wähle mindestens einen Block aus"); return; }
+  const drawn = {};
+  d.blocks.forEach((letter) => {
+    const pool = QUESTIONS[letter];
+    drawn[letter] = {
+      afb1: shuffle(pool.afb1).slice(0, Math.min(d.counts.afb1, pool.afb1.length)),
+      afb2: shuffle(pool.afb2).slice(0, Math.min(d.counts.afb2, pool.afb2.length)),
+      afb3: shuffle(pool.afb3).slice(0, Math.min(d.counts.afb3, pool.afb3.length)),
+      ki1: shuffle(pool.ki1).slice(0, Math.min(d.kiCounts.ki1, pool.ki1.length)),
+      ki2: shuffle(pool.ki2).slice(0, Math.min(d.kiCounts.ki2, pool.ki2.length)),
+      ki3: shuffle(pool.ki3).slice(0, Math.min(d.kiCounts.ki3, pool.ki3.length)),
+    };
+  });
+  d.drawn = drawn;
+  d.ratings = {};
+  render();
+}
+
+function setRating(groupId, key, value) { draft[groupId].ratings[key] = value; render(); }
+
+function finishExam(groupId) {
+  const g = findGroup(groupId);
+  const d = draft[groupId];
+  if (!d || !d.drawn) return;
+  const entries = [];
+  Object.entries(d.drawn).forEach(([letter, afbSets]) => {
+    ALL_AFB.forEach((afb) => {
+      (afbSets[afb] || []).forEach((q, i) => {
+        const key = letter + "-" + afb + "-" + i;
+        entries.push({ block: letter, afb, question: q, rating: d.ratings[key] || null });
+      });
+    });
+  });
+  g.history.unshift({ ts: Date.now(), blocks: [...d.blocks], entries });
+  draft[groupId] = defaultDraft();
+  openPanels[groupId] = null;
+  saveState(); render();
+  showToast("Prüfung für " + g.name + " gespeichert");
+}
+
+let deleteArmed = {};
+function deleteGroup(groupId) {
+  if (!deleteArmed[groupId]) {
+    deleteArmed[groupId] = true; render();
+    setTimeout(() => { deleteArmed[groupId] = false; render(); }, 3000);
+    return;
+  }
+  state.groups = state.groups.filter((g) => g.id !== groupId);
+  saveState(); render();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "Pruefungstool_Tierwelt_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Backup heruntergeladen");
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported || !Array.isArray(imported.groups)) throw new Error("invalid");
+      state = imported; saveState(); render();
+      showToast("Daten importiert");
+    } catch (err) { showToast("Import fehlgeschlagen – ungültige Datei"); }
+  };
+  reader.readAsText(file);
+}
+
+// ============================== RENDER ==============================
+
+function afbClass(afb) { return IS_KI[afb] ? "ki" : afb; }
+
+function renderNeuPanel(g) {
+  const d = draft[g.id];
+  let html = '<div class="panel"><h4>Neue Prüfung – Blöcke auswählen</h4><div class="block-grid">';
+  Object.entries(BLOCKS_META).forEach(([letter, meta]) => {
+    const checked = d.blocks.has(letter) ? "checked" : "";
+    html += '<label class="block-check ' + (meta.pflicht ? "pflicht" : "") + '">' +
+      '<input type="checkbox" ' + checked + ' onchange="toggleBlock(\'' + g.id + '\',\'' + letter + '\')"> ' + letter + ' – ' + meta.title + '</label>';
+  });
+  html += '</div>' +
+    '<div class="num-row">Fachfragen pro Block: ' +
+      'AFB I <input type="number" min="0" max="8" value="' + d.counts.afb1 + '" onchange="draft[\'' + g.id + '\'].counts.afb1=parseInt(this.value||0,10)"> ' +
+      'AFB II <input type="number" min="0" max="6" value="' + d.counts.afb2 + '" onchange="draft[\'' + g.id + '\'].counts.afb2=parseInt(this.value||0,10)"> ' +
+      'AFB III <input type="number" min="0" max="3" value="' + d.counts.afb3 + '" onchange="draft[\'' + g.id + '\'].counts.afb3=parseInt(this.value||0,10)">' +
+    '</div>' +
+    '<div class="num-row ki-row"><strong>KI-Fragen pro Block:</strong> ' +
+      'AFB I <input type="number" min="0" max="3" value="' + d.kiCounts.ki1 + '" onchange="draft[\'' + g.id + '\'].kiCounts.ki1=parseInt(this.value||0,10)"> ' +
+      'AFB II <input type="number" min="0" max="3" value="' + d.kiCounts.ki2 + '" onchange="draft[\'' + g.id + '\'].kiCounts.ki2=parseInt(this.value||0,10)"> ' +
+      'AFB III <input type="number" min="0" max="3" value="' + d.kiCounts.ki3 + '" onchange="draft[\'' + g.id + '\'].kiCounts.ki3=parseInt(this.value||0,10)">' +
+    '</div>' +
+    '<div style="margin:0.7rem 0;"><button class="btn-primary" onclick="drawQuestions(\'' + g.id + '\')">Fragen auslosen</button> ' +
+    (d.drawn ? '<button class="btn-ghost btn-small" onclick="drawQuestions(\'' + g.id + '\')">Neu mischen</button>' : "") +
+    '</div>';
+
+  if (d.drawn) {
+    Object.entries(d.drawn).forEach(([letter, afbSets]) => {
+      html += '<div class="block-heading">Block ' + letter + ' – ' + BLOCKS_META[letter].title + '</div>';
+      const hasFach = FACH_AFB.some((a) => (afbSets[a] || []).length);
+      const hasKi = KI_AFB.some((a) => (afbSets[a] || []).length);
+      if (hasFach) {
+        html += '<div class="sub-heading fach">Inhaltliche Fragen</div>';
+        FACH_AFB.forEach((afb) => {
+          (afbSets[afb] || []).forEach((q, i) => { html += renderQBox(g.id, d, letter, afb, q, i); });
+        });
+      }
+      if (hasKi) {
+        html += '<div class="sub-heading ki">KI-Kompetenz-Fragen</div>';
+        KI_AFB.forEach((afb) => {
+          (afbSets[afb] || []).forEach((q, i) => { html += renderQBox(g.id, d, letter, afb, q, i); });
+        });
+      }
+    });
+    html += '<div style="margin-top:1rem;"><button class="btn-primary" onclick="finishExam(\'' + g.id + '\')">Prüfung abschließen &amp; speichern</button></div>';
+  }
+  html += renderAuswertung(currentDraftEntries(g.id));
+  html += '</div>';
+  return html;
+}
+
+function renderQBox(gid, d, letter, afb, q, i) {
+  const key = letter + "-" + afb + "-" + i;
+  const current = d.ratings[key];
+  return '<div class="qbox ' + afbClass(afb) + '">' +
+    '<div class="qlabel">' + AFB_LABEL[afb] + '</div>' +
+    '<div class="qtext">' + q + '</div>' +
+    '<div class="rating">' + RATINGS.map((r) => '<button class="' + (current === r ? "active" : "") + '" onclick="setRating(\'' + gid + '\',\'' + key + '\',\'' + r + '\')">' + r + '</button>').join("") + '</div>' +
+    '</div>';
+}
+
+function renderVerlaufPanel(g) {
+  if (!g.history.length) return '<div class="panel"><div class="hist-empty">Noch keine Prüfung gespeichert.</div></div>';
+  let html = '<div class="panel"><h4>Verlauf</h4>';
+  g.history.forEach((h, idx) => {
+    html += '<details style="margin-bottom:0.6rem;">' +
+      '<summary>' + fmtDate(h.ts) + ' – Blöcke: ' + h.blocks.join(", ") + ' (' + h.entries.length + ' Fragen)</summary>' +
+      '<div style="margin:0.5rem 0;"><button class="btn-ghost btn-small" onclick="exportExamPdf(\'' + g.id + '\', ' + idx + ')">Als PDF exportieren</button></div>' +
+      '<table class="history"><tr><th>Block</th><th>AFB</th><th>Frage</th><th>Bewertung</th></tr>' +
+      h.entries.map((e) => '<tr><td>' + e.block + '</td><td>' + AFB_LABEL[e.afb] + '</td><td>' + e.question + '</td><td>' + (e.rating || "–") + '</td></tr>').join("") +
+      '</table>' + renderAuswertung(h.entries) + '</details>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function exportExamPdf(groupId, examIndex) {
+  const g = findGroup(groupId);
+  if (!g || !g.history[examIndex]) return;
+  const h = g.history[examIndex];
+
+  const rated = h.entries.filter((e) => e.rating);
+  const counts = { "++": 0, "+": 0, "0": 0, "-": 0, "--": 0 };
+  rated.forEach((e) => counts[e.rating]++);
+  let avgBlock = "";
+  if (rated.length) {
+    const avg = rated.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / rated.length;
+    const afbGroups = { afb1: [], afb2: [], afb3: [] };
+    rated.forEach((e) => afbGroups[AFB_GROUP[e.afb]].push(e));
+    const afbLabels = { afb1: "AFB I", afb2: "AFB II", afb3: "AFB III" };
+    let afbRows = "";
+    Object.entries(afbGroups).forEach(([afb, list]) => {
+      if (!list.length) return;
+      const a = list.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / list.length;
+      afbRows += "<tr><td>" + afbLabels[afb] + "</td><td>" + list.length + "</td><td>" + a.toFixed(1) + " (" + gradeSuggestion(a) + ")</td></tr>";
+    });
+    const kiRated = rated.filter((e) => IS_KI[e.afb]);
+    let kiRow = "";
+    if (kiRated.length) {
+      const ka = kiRated.reduce((s, e) => s + RATING_SCORE[e.rating], 0) / kiRated.length;
+      kiRow = "<tr><td>davon KI-Kompetenz</td><td>" + kiRated.length + "</td><td>" + ka.toFixed(1) + " (" + gradeSuggestion(ka) + ")</td></tr>";
+    }
+    avgBlock =
+      "<h2>Auswertung</h2><p>Bewertete Fragen: <strong>" + rated.length + "</strong> von " + h.entries.length + "<br>" +
+      "Verteilung: ++ " + counts["++"] + " | + " + counts["+"] + " | 0 " + counts["0"] + " | - " + counts["-"] + " | -- " + counts["--"] + "<br>" +
+      "Gesamtdurchschnitt: <strong>" + avg.toFixed(2) + "</strong> &rarr; Notenvorschlag: <strong>" + gradeSuggestion(avg) + "</strong></p>" +
+      "<table class='tbl'><tr><th>Bereich</th><th>Fragen</th><th>&Oslash; / Vorschlag</th></tr>" + afbRows + kiRow + "</table>" +
+      "<p class='disc'>Rechnerischer Vorschlag auf Basis der Ampel-Bewertungen. Ersetzt nicht die fachliche Einschätzung der Lehrkraft. Die Reihennote setzt sich laut Masterdokument (Abschnitt 5) aus Portfolio, KI-Dokumentation, Prüfungsgespräch und Mitarbeit zusammen.</p>";
+  }
+
+  const rows = h.entries.map((e) =>
+    "<tr><td>" + e.block + "</td><td>" + AFB_LABEL[e.afb] + "</td><td>" + e.question + "</td><td class='rat'>" + (e.rating || "–") + "</td></tr>"
+  ).join("");
+
+  const win = window.open("", "_blank");
+  if (!win) { showToast("Bitte Pop-ups für diese Seite erlauben"); return; }
+  win.document.write('<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Pruefungsprotokoll ' + g.name + '</title>' +
+    '<style>body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;margin:2rem;line-height:1.5;}' +
+    'h1{color:#0D1B2A;font-size:1.4rem;margin-bottom:0.2rem;}h2{color:#0D1B2A;font-size:1.1rem;margin-top:1.5rem;border-bottom:1px solid #ccc;padding-bottom:0.2rem;}' +
+    '.meta{color:#555;font-size:0.9rem;margin-bottom:1rem;}table{width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.9rem;}' +
+    'th,td{border:1px solid #ccc;padding:0.4rem 0.5rem;text-align:left;vertical-align:top;}th{background:#37474F;color:#fff;font-size:0.82rem;}' +
+    '.rat{text-align:center;font-weight:bold;width:60px;}.tbl td:first-child{font-weight:bold;}.disc{font-size:0.75rem;color:#666;font-style:italic;margin-top:0.8rem;}' +
+    '.sign{margin-top:2.5rem;display:flex;gap:3rem;}.sign div{border-top:1px solid #333;padding-top:0.3rem;font-size:0.85rem;flex:1;}' +
+    '@media print{body{margin:1.5cm;}.noprint{display:none;}}.btn{background:#0D1B2A;color:#fff;border:none;padding:0.6rem 1.2rem;border-radius:6px;font-size:0.9rem;cursor:pointer;margin-bottom:1rem;}</style></head><body>' +
+    '<button class="btn noprint" onclick="window.print()">Als PDF speichern / drucken</button>' +
+    '<h1>Pr&uuml;fungsprotokoll &ndash; ' + g.name + '</h1>' +
+    '<div class="meta">WPK Naturwissenschaften &middot; Einheit 2: Tierwelt Afrikas<br>Datum der Pr&uuml;fung: ' + fmtDate(h.ts) + ' &middot; Gepr&uuml;fte Bl&ouml;cke: ' + h.blocks.join(", ") + '</div>' +
+    '<h2>Fragen und Bewertungen</h2><table><tr><th>Block</th><th>AFB</th><th>Frage</th><th>Bewertung</th></tr>' + rows + '</table>' +
+    avgBlock +
+    '<div class="sign"><div>Datum, Unterschrift Lehrkraft</div><div>Bemerkungen</div></div></body></html>');
+  win.document.close();
+}
+
+function render() {
+  const list = document.getElementById("groupList");
+  if (!state.groups.length) {
+    list.innerHTML = '<div class="empty">Noch keine Gruppen angelegt. Fügt oben eure erste Gruppe hinzu.</div>';
+    return;
+  }
+  const sorted = [...state.groups].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  list.innerHTML = sorted.map((g) => {
+    const open = openPanels[g.id];
+    let panelHtml = "";
+    if (open === "neu") panelHtml = renderNeuPanel(g);
+    else if (open === "verlauf") panelHtml = renderVerlaufPanel(g);
+    return '<div class="card"><div class="card-head"><span class="card-name">' + g.name + '</span></div>' +
+      '<div class="card-actions">' +
+      '<button class="btn-primary btn-small" onclick="togglePanel(\'' + g.id + '\',\'neu\')">Neue Prüfung</button> ' +
+      '<button class="btn-ghost btn-small" onclick="togglePanel(\'' + g.id + '\',\'verlauf\')">Verlauf (' + g.history.length + ')</button> ' +
+      '<button class="btn-ghost btn-small" onclick="deleteGroup(\'' + g.id + '\')">' + (deleteArmed[g.id] ? "Wirklich löschen?" : "Löschen") + '</button>' +
+      '</div>' + panelHtml + '</div>';
+  }).join("");
+}
+
+document.getElementById("addGroupBtn").addEventListener("click", addGroup);
+document.getElementById("newGroupName").addEventListener("keydown", (e) => { if (e.key === "Enter") addGroup(); });
+document.getElementById("exportBtn").addEventListener("click", exportData);
+document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", (e) => {
+  if (e.target.files && e.target.files[0]) importData(e.target.files[0]);
+  e.target.value = "";
+});
+
+loadState();
+</script>
+</body>
+</html>
